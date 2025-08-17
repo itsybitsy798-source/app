@@ -136,7 +136,6 @@ export function useOrders(options: UseOrdersOptions = {}): UseOrdersResult {
       const response = await orderService.updateOrderStatus(orderId, status);
       
       if (response.success) {
-        // Update local state
         setOrders(prev => prev.map(order => 
           order.id === orderId ? { ...order, status } : order
         ));
@@ -156,18 +155,15 @@ export function useOrders(options: UseOrdersOptions = {}): UseOrdersResult {
     setError(null);
   }, []);
 
-  // Initial load
   useEffect(() => {
     fetchOrders(initialFilters, 1, false);
     fetchOrderStats();
   }, []);
-
-  // Auto-refresh setup
   useEffect(() => {
     if (autoRefresh) {
       const interval = setInterval(() => {
         refresh();
-      }, 60000); // Refresh every minute
+      }, 60000);
 
       return () => clearInterval(interval);
     }

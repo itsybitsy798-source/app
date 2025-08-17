@@ -59,16 +59,13 @@ export default function LoginScreen() {
       setIsLoading(false);
 
       if (response.success && response.data) {
-        // Update app context with user data
         dispatch({ type: 'SET_USER', payload: response.data.user });
         
-        // Navigate to main app
         router.dismissAll();
         router.push('/(tabs)');
         
         Alert.alert('Welcome!', `Welcome back, ${response.data.user.name}!`);
       } else {
-        // Handle API errors
         if (response.errors && response.errors.length > 0) {
           const fieldErrors: { email?: string; password?: string } = {};
           response.errors.forEach(error => {
@@ -336,7 +333,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-SemiBold',
     color: '#2563EB',
   },
-  // Admin Login Section
+
   adminSection: {
     marginTop: 40,
   },

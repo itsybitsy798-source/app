@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { Product } from './productService';
 
-// Use localhost for web, IP address for mobile
 const API_BASE_URL = Platform.OS === 'web' 
   ? 'http://localhost:5020/api' 
   : 'http://192.168.0.174:5020/api';
@@ -62,7 +61,7 @@ class CartService {
   private getHeaders(): Record<string, string> {
     return {
       'Content-Type': 'application/json',
-      'credentials': 'include', // Include session cookies
+      'credentials': 'include', 
     };
   }
 
@@ -79,7 +78,6 @@ class CartService {
 
       const data: CartResponse = await response.json();
       
-      // Cache cart for offline access
       if (data.success && data.data?.cart) {
         await this.cacheCart(data.data.cart, data.data.summary);
       }
@@ -88,7 +86,6 @@ class CartService {
     } catch (error) {
       console.error('Get cart error:', error);
       
-      // Try to return cached cart on network error
       const cachedData = await this.getCachedCart();
       if (cachedData.cart.length > 0) {
         return {
@@ -119,7 +116,7 @@ class CartService {
 
       const result: CartResponse = await response.json();
       
-      // Update cache on successful add
+
       if (result.success) {
         await this.refreshCache();
       }
@@ -147,8 +144,7 @@ class CartService {
       });
 
       const result: CartResponse = await response.json();
-      
-      // Update cache on successful update
+
       if (result.success) {
         await this.refreshCache();
       }
@@ -175,8 +171,7 @@ class CartService {
       });
 
       const result: CartResponse = await response.json();
-      
-      // Update cache on successful removal
+
       if (result.success) {
         await this.refreshCache();
       }
@@ -204,7 +199,6 @@ class CartService {
 
       const result: CartResponse = await response.json();
       
-      // Clear cache on successful clear
       if (result.success) {
         await this.clearCache();
       }
@@ -276,11 +270,9 @@ class CartService {
       });
 
       const result: CartResponse = await response.json();
-      
-      // Update both caches on successful move
+
       if (result.success) {
         await this.refreshCache();
-        // Also refresh wishlist cache since item was removed
         await this.refreshWishlistCache();
       }
       
@@ -294,7 +286,6 @@ class CartService {
     }
   }
 
-  // Cache management for offline support
   private async cacheCart(cart: CartItem[], summary?: CartSummary): Promise<void> {
     try {
       await AsyncStorage.setItem('cachedCart', JSON.stringify(cart));
@@ -317,7 +308,6 @@ class CartService {
         const timeDiff = Date.now() - parseInt(cacheTime);
         const oneHour = 60 * 60 * 1000;
         
-        // Return cached data if less than 1 hour old
         if (timeDiff < oneHour) {
           return {
             cart: JSON.parse(cachedCart),
@@ -346,9 +336,9 @@ class CartService {
 
   private async refreshWishlistCache(): Promise<void> {
     try {
-      // Import wishlistService to refresh its cache
+
       const { wishlistService } = await import('./wishlistService');
-      await wishlistService.getWishlist(); // This will refresh the cache
+      await wishlistService.getWishlist();
     } catch (error) {
       console.error('Error refreshing wishlist cache:', error);
     }

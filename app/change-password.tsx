@@ -71,9 +71,9 @@ export default function ChangePasswordScreen() {
       feedback.push('One special character');
     }
 
-    let color = '#EF4444'; // Red
-    if (score >= 4) color = '#10B981'; // Green
-    else if (score >= 3) color = '#F59E0B'; // Yellow
+    let color = '#EF4444'; 
+    if (score >= 4) color = '#10B981'; 
+    else if (score >= 3) color = '#F59E0B';
 
     return { score, feedback, color };
   };
@@ -130,7 +130,6 @@ export default function ChangePasswordScreen() {
           ]
         );
       } else {
-        // Handle API errors
         if (response.errors && response.errors.length > 0) {
           const fieldErrors: typeof errors = {};
           response.errors.forEach(error => {

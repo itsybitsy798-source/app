@@ -27,13 +27,11 @@ export default function AdminDashboardScreen() {
     try {
       setIsLoading(true);
       
-      // Load order statistics
       const statsResponse = await orderService.getOrderStats();
       if (statsResponse.success && statsResponse.data) {
         setOrderStats(statsResponse.data);
       }
-      
-      // Load recent orders
+
       const ordersResponse = await orderService.getRecentOrders(5);
       if (ordersResponse.success && ordersResponse.data?.orders) {
         setRecentOrders(ordersResponse.data.orders);

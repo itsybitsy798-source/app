@@ -97,7 +97,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="product/[id]"
         options={{
-          href: null, // This completely hides it from tabs
+          href: null,
         }}
       />
       <Tabs.Screen

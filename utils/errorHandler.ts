@@ -58,7 +58,7 @@ export const handleApiError = (error: any): ApiError => {
     };
   }
   
-  // Default error
+
   return {
     success: false,
     message: error.message || 'An unexpected error occurred',

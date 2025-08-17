@@ -40,7 +40,6 @@ export default function SearchScreen() {
   const [selectedPriceRange, setSelectedPriceRange] = useState<number | null>(null);
   const [minRating, setMinRating] = useState(0);
 
-  // Build filters for ProductList
   const getFilters = (): ProductFilters => {
     const filters: ProductFilters = {};
     
@@ -49,7 +48,7 @@ export default function SearchScreen() {
     }
     
     if (selectedCategories.length > 0) {
-      filters.category = selectedCategories[0]; // API typically supports single category
+      filters.category = selectedCategories[0];
     }
     
     if (selectedPriceRange !== null) {
@@ -59,7 +58,6 @@ export default function SearchScreen() {
       }
     }
     
-    // Convert sort selection to API format
     switch (selectedSort) {
       case 'price_asc':
         filters.sortBy = 'price';
@@ -78,7 +76,6 @@ export default function SearchScreen() {
         filters.sortOrder = 'asc';
         break;
       default:
-        // Featured - use default API sorting
         break;
     }
     

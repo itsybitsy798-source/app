@@ -26,7 +26,6 @@ export default function HomeScreen() {
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // Filter products based on selected category and search query
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
       selectedCategory === 'All' || product.category === selectedCategory;
@@ -36,10 +35,8 @@ export default function HomeScreen() {
     return matchesCategory && matchesSearch;
   });
 
-  // Combine 'All' with API categories
   const categories = ['All', ...apiCategories];
 
-  // Build filters based on current selections
   const getFilters = (): ProductFilters => {
     const filters: ProductFilters = {};
     
@@ -60,7 +57,6 @@ export default function HomeScreen() {
     setIsRefreshing(false);
   };
 
-  // Header component for the FlatList
   const renderHeader = () => (
     <>
       {/* Header */}
@@ -144,7 +140,6 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Option 1: Use ProductList with ListHeaderComponent if it supports it */}
       <ProductList
         filters={getFilters()}
         layout={viewMode}

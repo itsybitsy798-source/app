@@ -138,7 +138,7 @@ export default function AdminOrdersScreen() {
     try {
       const response = await orderService.updateOrderStatus(orderId, newStatus);
       if (response.success) {
-        await loadOrders(); // Refresh orders
+        await loadOrders(); 
         Alert.alert('Success', `Order status updated to ${newStatus}`);
       } else {
         Alert.alert('Error', response.message);
@@ -163,7 +163,7 @@ export default function AdminOrdersScreen() {
               .then(response => {
                 if (response.success) {
                   setSelectedOrders([]);
-                  loadOrders(); // Refresh orders
+                  loadOrders(); 
                   Alert.alert('Success', 'Orders updated successfully');
                 } else {
                   Alert.alert('Error', response.message);

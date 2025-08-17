@@ -112,7 +112,6 @@ export default function EditProductScreen() {
       setIsLoading(false);
       
       if (response.success && response.data?.product) {
-        // Update local state for immediate UI update
         dispatch({ type: 'UPDATE_PRODUCT', payload: response.data.product });
         
         Alert.alert(

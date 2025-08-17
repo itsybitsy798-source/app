@@ -10,7 +10,7 @@ import {
   RefreshControl
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native'; // Add this import
+import { useFocusEffect } from '@react-navigation/native';
 import { router } from 'expo-router';
 import { Heart, Share2, Grid3x3 as Grid3X3, List, Import as SortAsc, ShoppingCart, Trash2 } from 'lucide-react-native';
 import { useApp } from '@/context/AppContext';
@@ -30,7 +30,6 @@ export default function WishlistTabScreen() {
   const [sortBy, setSortBy] = useState<'name' | 'price' | 'rating' | 'dateAdded'>('dateAdded');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 
-  // Replace useEffect with useFocusEffect
   useFocusEffect(
     useCallback(() => {
       loadWishlist();
@@ -40,8 +39,6 @@ export default function WishlistTabScreen() {
   const loadWishlist = async () => {
     try {
       setIsLoading(true);
-      
-      // Check if user is authenticated first
       const isAuth = await authService.isAuthenticated();
       setIsAuthenticated(isAuth);
       
@@ -112,17 +109,14 @@ export default function WishlistTabScreen() {
           text: 'Add to Cart',
           onPress: async () => {
             try {
-              // Add all items to cart via API
               const addPromises = inStockItems.map(item => 
                 cartService.moveFromWishlistToCart(item.product.id, 1)
               );
               
               await Promise.all(addPromises);
               
-              // Refresh wishlist
               await loadWishlist();
-              
-              // Show success message
+ 
               Alert.alert(
                 'Transfer Complete!', 
                 `${inStockItems.length} item${inStockItems.length > 1 ? 's have' : ' has'} been moved from your wishlist to cart.`,
@@ -174,11 +168,10 @@ export default function WishlistTabScreen() {
     const shareContent = {
       title: 'My Wishlist - One Tech',
       message: `Check out my wishlist from One Tech:\n\n${sortedItems.map(item => `• ${item.name} - $${item.price}`).join('\n')}\n\nShop at One Tech for the best tech deals!`,
-      url: 'https://onetech.com/wishlist', // Replace with your actual domain
+      url: 'https://onetech.com/wishlist',
     };
 
     if (Platform.OS === 'web') {
-      // Web sharing using Web Share API or fallback
       if (navigator.share) {
         try {
           await navigator.share({
@@ -187,15 +180,12 @@ export default function WishlistTabScreen() {
             url: shareContent.url,
           });
         } catch (error) {
-          // Fallback for web
           copyToClipboard(shareContent.message);
         }
       } else {
-        // Fallback: copy to clipboard
         copyToClipboard(shareContent.message);
       }
     } else {
-      // React Native Share (would need expo-sharing for mobile)
       Alert.alert('Share Wishlist', shareContent.message);
     }
   };

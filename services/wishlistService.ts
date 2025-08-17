@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { Product } from './productService';
 
-// Use localhost for web, IP address for mobile
+
 const API_BASE_URL = Platform.OS === 'web' 
   ? 'http://localhost:5020/api' 
   : 'http://192.168.0.174:5020/api';
@@ -44,7 +44,7 @@ class WishlistService {
   private getHeaders(): Record<string, string> {
     return {
       'Content-Type': 'application/json',
-      'credentials': 'include', // Include session cookies
+      'credentials': 'include', 
     };
   }
 
@@ -60,8 +60,6 @@ class WishlistService {
       });
 
       const data: WishlistResponse = await response.json();
-      
-      // Cache wishlist for offline access
       if (data.success && data.data?.wishlist) {
         await this.cacheWishlist(data.data.wishlist);
       }
@@ -69,8 +67,7 @@ class WishlistService {
       return data;
     } catch (error) {
       console.error('Get wishlist error:', error);
-      
-      // Try to return cached wishlist on network error
+  
       const cachedWishlist = await this.getCachedWishlist();
       if (cachedWishlist.length > 0) {
         return {
@@ -101,7 +98,6 @@ class WishlistService {
 
       const result: WishlistResponse = await response.json();
       
-      // Update cache on successful add
       if (result.success) {
         await this.refreshCache();
       }
@@ -129,7 +125,6 @@ class WishlistService {
 
       const result: WishlistResponse = await response.json();
       
-      // Update cache on successful removal
       if (result.success) {
         await this.refreshCache();
       }
@@ -157,7 +152,6 @@ class WishlistService {
 
       const result: WishlistResponse = await response.json();
       
-      // Clear cache on successful clear
       if (result.success) {
         await this.clearCache();
       }
@@ -216,7 +210,6 @@ class WishlistService {
     }
   }
 
-  // Cache management for offline support
   private async cacheWishlist(wishlist: WishlistItem[]): Promise<void> {
     try {
       await AsyncStorage.setItem('cachedWishlist', JSON.stringify(wishlist));
@@ -234,8 +227,6 @@ class WishlistService {
       if (cachedWishlist && cacheTime) {
         const timeDiff = Date.now() - parseInt(cacheTime);
         const oneHour = 60 * 60 * 1000;
-        
-        // Return cached data if less than 1 hour old
         if (timeDiff < oneHour) {
           return JSON.parse(cachedWishlist);
         }

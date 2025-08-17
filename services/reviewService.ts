@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { Product } from './productService';
 
-// Use localhost for web, IP address for mobile
 const API_BASE_URL = Platform.OS === 'web' 
   ? 'http://localhost:5020/api' 
   : 'http://192.168.0.174:5020/api';
@@ -88,7 +87,7 @@ class ReviewService {
   private getHeaders(): Record<string, string> {
     return {
       'Content-Type': 'application/json',
-      'credentials': 'include', // Include session cookies
+      'credentials': 'include',
     };
   }
 
@@ -164,7 +163,7 @@ class ReviewService {
 
       const data: ReviewResponse = await response.json();
       
-      // Cache product reviews for offline access
+
       if (data.success && data.data?.reviews) {
         await this.cacheProductReviews(productId, data.data.reviews, data.data.stats);
       }
@@ -173,7 +172,6 @@ class ReviewService {
     } catch (error) {
       console.error('Get product reviews error:', error);
       
-      // Try to return cached reviews on network error
       const cachedData = await this.getCachedProductReviews(productId);
       if (cachedData.reviews.length > 0) {
         return {
@@ -203,8 +201,7 @@ class ReviewService {
       });
 
       const result: ReviewResponse = await response.json();
-      
-      // Update cache on successful creation
+
       if (result.success) {
         await this.refreshProductReviewsCache(reviewData.productId);
       }
@@ -232,8 +229,7 @@ class ReviewService {
       });
 
       const result: ReviewResponse = await response.json();
-      
-      // Update cache on successful update
+  
       if (result.success && result.data?.review) {
         await this.refreshProductReviewsCache(result.data.review.productId);
       }
@@ -358,7 +354,6 @@ class ReviewService {
     }
   }
 
-  // Cache management for offline support
   private async cacheProductReviews(productId: string, reviews: Review[], stats?: ReviewStats): Promise<void> {
     try {
       await AsyncStorage.setItem(`cachedReviews_${productId}`, JSON.stringify(reviews));
@@ -380,8 +375,7 @@ class ReviewService {
       if (cachedReviews && cacheTime) {
         const timeDiff = Date.now() - parseInt(cacheTime);
         const oneHour = 60 * 60 * 1000;
-        
-        // Return cached data if less than 1 hour old
+      
         if (timeDiff < oneHour) {
           return {
             reviews: JSON.parse(cachedReviews),

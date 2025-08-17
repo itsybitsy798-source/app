@@ -23,7 +23,6 @@ export default function Button({
   const getButtonStyle = (): Array<any> => {
     const baseStyle: Array<any> = [styles.button];
 
-    // Add size style
     if (size === 'small') baseStyle.push(styles.small);
     else if (size === 'large') baseStyle.push(styles.large);
     else baseStyle.push(styles.medium);
@@ -48,7 +47,6 @@ export default function Button({
   const getTextStyle = (): Array<any> => {
     const baseStyle: Array<any> = [styles.text];
 
-    // Add size text style
     if (size === 'small') baseStyle.push(styles.smallText);
     else if (size === 'large') baseStyle.push(styles.largeText);
     else baseStyle.push(styles.mediumText);
@@ -93,7 +91,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   
-  // Variants
   primary: {
     backgroundColor: '#2563EB',
   },
@@ -106,7 +103,6 @@ const styles = StyleSheet.create({
     borderColor: '#2563EB',
   },
   
-  // Sizes
   small: {
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -122,14 +118,12 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     minHeight: 56,
   },
-  
-  // States
+
   disabled: {
     backgroundColor: '#CBD5E1',
     borderColor: '#CBD5E1',
   },
-  
-  // Text styles
+
   text: {
     fontFamily: 'Inter-SemiBold',
     textAlign: 'center',

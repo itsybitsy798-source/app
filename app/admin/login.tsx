@@ -44,7 +44,6 @@ export default function AdminLoginScreen() {
     setIsLoading(true);
 
     try {
-      // Hardcoded admin credentials check
       if (credentials.email === 'admin@onetech.com' && credentials.password === 'One@Admin') {
         router.replace('/admin/dashboard');
       } else {
@@ -59,8 +58,7 @@ export default function AdminLoginScreen() {
   };
 
   const handleBackPress = () => {
-    router.back(); // This will go back to the previous screen (user login)
-    // Alternative: router.replace('/login') if you want to navigate to a specific route
+    router.back();
   };
 
   const clearError = (field: 'email' | 'password') => {

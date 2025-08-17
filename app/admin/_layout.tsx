@@ -16,12 +16,11 @@ export default function AdminLayout() {
       const adminSession = await AsyncStorage.getItem('adminSession');
       if (adminSession) {
         const session = JSON.parse(adminSession);
-        // Check if session is still valid (e.g., not expired)
         const loginTime = new Date(session.loginTime);
         const now = new Date();
         const hoursSinceLogin = (now.getTime() - loginTime.getTime()) / (1000 * 60 * 60);
         
-        if (hoursSinceLogin < 24) { // Session valid for 24 hours
+        if (hoursSinceLogin < 24) { 
           setIsAuthenticated(true);
         } else {
           await AsyncStorage.removeItem('adminSession');

@@ -39,7 +39,6 @@ export default function ForgotPasswordScreen() {
     setError('');
     setIsLoading(true);
 
-    // Simulate API call
     setTimeout(() => {
       setIsLoading(false);
       setIsEmailSent(true);

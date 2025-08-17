@@ -81,7 +81,6 @@ export function useReviews(options: UseReviewsOptions = {}): UseReviewsResult {
         setHasMore(newReviews.length === pageSize && (response.data.totalPages ? page < response.data.totalPages : true));
         setCurrentPage(page);
 
-        // Set stats if available
         if (response.data.stats) {
           setStats(response.data.stats);
         }
@@ -123,7 +122,6 @@ export function useReviews(options: UseReviewsOptions = {}): UseReviewsResult {
     setError(null);
   }, []);
 
-  // Initial load
   useEffect(() => {
     const filters = productId ? { ...initialFilters, productId } : initialFilters;
     fetchReviews(filters, 1, false);

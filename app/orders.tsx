@@ -112,12 +112,10 @@ export default function OrdersScreen() {
   };
 
   const handleReorder = (order: Order) => {
-    // Add all items from the order to cart
     order.items.forEach(item => {
       const product = state.products.find(p => p.id === item.productId);
       if (product) {
         for (let i = 0; i < item.quantity; i++) {
-          // Note: This would need to be implemented with the cart service
           console.log('Reorder functionality needs cart service integration');
         }
       }
@@ -125,7 +123,6 @@ export default function OrdersScreen() {
     router.push('/(tabs)/cart');
   };
 
-  // Show login prompt if user is not authenticated
   if (!state.user) {
     return (
       <SafeAreaView style={styles.container}>
@@ -150,7 +147,6 @@ export default function OrdersScreen() {
     );
   }
 
-  // Show loading state
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -164,7 +160,6 @@ export default function OrdersScreen() {
     );
   }
 
-  // Show error state
   if (error && orders.length === 0) {
     return (
       <SafeAreaView style={styles.container}>

@@ -32,7 +32,6 @@ export default function ProductDetailScreen() {
   const { state } = useApp();
   const inWishlist = product ? isInWishlist(state.wishlist, product.id) : false;
 
-  // Show loading spinner while fetching product
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -45,7 +44,7 @@ export default function ProductDetailScreen() {
       </SafeAreaView>
     );
   }
-  // Show error state
+
   if (error || !product) {
     return (
       <SafeAreaView style={styles.container}>
@@ -83,11 +82,11 @@ export default function ProductDetailScreen() {
     const shareContent = {
       title: product.name,
       message: `Check out this amazing ${product.name} for $${product.price}! ${product.description.substring(0, 100)}... Available at One Tech.`,
-      url: `https://onetech.com/product/${product.id}`, // Replace with your actual domain
+      url: `https://onetech.com/product/${product.id}`,
     };
 
     if (Platform.OS === 'web') {
-      // Web sharing using Web Share API or fallback
+ 
       if (navigator.share) {
         try {
           await navigator.share({
@@ -96,15 +95,12 @@ export default function ProductDetailScreen() {
             url: shareContent.url,
           });
         } catch (error) {
-          // Fallback for web
           copyToClipboard(shareContent.message + ' ' + shareContent.url);
         }
       } else {
-        // Fallback: copy to clipboard
         copyToClipboard(shareContent.message + ' ' + shareContent.url);
       }
     } else {
-      // React Native Share (would need expo-sharing for mobile)
       Alert.alert('Share Product', shareContent.message);
     }
   };
@@ -265,9 +261,9 @@ export default function ProductDetailScreen() {
         
         <CartButton
           product={product}
-          quantity={quantity} // Pass the current quantity
+          quantity={quantity}
           onAddToCart={handleCartSuccess}
-          showQuantity={false} // Don't show internal quantity controls
+          showQuantity={false} 
           style={styles.cartButton}
         />
       </View>

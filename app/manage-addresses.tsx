@@ -72,12 +72,10 @@ export default function ManageAddressesScreen() {
     if (!formData.state.trim()) newErrors.state = 'State is required';
     if (!formData.zipCode.trim()) newErrors.zipCode = 'ZIP code is required';
 
-    // Validate ZIP code format (basic US format)
     if (formData.zipCode && !/^\d{5}(-\d{4})?$/.test(formData.zipCode)) {
       newErrors.zipCode = 'Invalid ZIP code format';
     }
 
-    // Validate phone format (basic US format)
     if (formData.phone && !/^\+?1?\s?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$/.test(formData.phone)) {
       newErrors.phone = 'Invalid phone number format';
     }
@@ -93,26 +91,25 @@ export default function ManageAddressesScreen() {
 
     try {
     if (editingAddress) {
-        // Update existing address
+
         const response = await addressService.updateAddress(editingAddress.id, formData);
         
         if (response.success) {
           Alert.alert('Success', 'Address updated successfully!');
-          await loadAddresses(); // Reload addresses
+          await loadAddresses();
           resetForm();
         } 
     } else {
-        // Create new address
         const addressData: CreateAddressData = {
           ...formData,
-          isDefault: addresses.length === 0, // First address is default
+          isDefault: addresses.length === 0,
         };
         
         const response = await addressService.createAddress(addressData);
         
         if (response.success) {
           Alert.alert('Success', 'Address added successfully!');
-          await loadAddresses(); // Reload addresses
+          await loadAddresses();
           resetForm();
         } 
       }
@@ -181,7 +178,7 @@ export default function ManageAddressesScreen() {
               
               if (response.success) {
                 Alert.alert('Success', 'Address deleted successfully');
-                await loadAddresses(); // Reload addresses
+                await loadAddresses();
               } else {
                 Alert.alert('Error', response.message || 'Failed to delete address');
               }
@@ -201,7 +198,7 @@ export default function ManageAddressesScreen() {
       
       if (response.success) {
         Alert.alert('Success', 'Default address updated!');
-        await loadAddresses(); // Reload addresses
+        await loadAddresses();
       } else {
         Alert.alert('Error', response.message || 'Failed to set default address');
       }
@@ -399,7 +396,7 @@ export default function ManageAddressesScreen() {
                   setFormData(prev => ({ ...prev, state: text }));
                   if (errors.state) setErrors(prev => ({ ...prev, state: undefined }));
                 }}
-                placeholder="NY"
+                placeholder="CTG"
                 maxLength={2}
               />
               {errors.state && <Text style={styles.errorText}>{errors.state}</Text>}
@@ -427,7 +424,7 @@ export default function ManageAddressesScreen() {
               style={styles.input}
               value={formData.country}
               onChangeText={(text) => setFormData(prev => ({ ...prev, country: text }))}
-              placeholder="United States"
+              placeholder="Bangladesh"
             />
           </View>
 

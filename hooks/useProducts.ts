@@ -131,7 +131,6 @@ export function useProducts(options: UseProductsOptions = {}): UseProductsResult
           try {
             await productService.cacheProducts(newProducts);
           } catch {
-            // ignore cache errors
           }
         }
       } else {

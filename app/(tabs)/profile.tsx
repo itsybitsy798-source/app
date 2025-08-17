@@ -259,7 +259,6 @@ const styles = StyleSheet.create({
     color: '#1E293B',
   },
   
-  // Login prompt styles
   loginPrompt: {
     flex: 1,
     alignItems: 'center',
@@ -297,7 +296,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
 
-  // User info styles
   userInfo: {
     backgroundColor: '#FFFFFF',
     flexDirection: 'row',
@@ -358,7 +356,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Medium',
   },
 
-  // Menu styles
   menu: {
     backgroundColor: '#FFFFFF',
     marginHorizontal: 20,
@@ -404,7 +401,6 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
 
-  // App info
   appInfo: {
     alignItems: 'center',
     paddingVertical: 12,

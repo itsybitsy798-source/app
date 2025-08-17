@@ -3,7 +3,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { authService } from '@/services/authService';
 import { productService, Product as ApiProduct } from '@/services/productService';
 
-// Re-export Product interface from productService for consistency
 export type Product = ApiProduct;
 
 export interface CartItem extends Product {
@@ -172,7 +171,6 @@ function appReducer(state: AppState, action: AppAction): AppState {
         ),
       };
     case 'REFRESH_PRODUCTS':
-      // Trigger a refresh of products from API
       return { ...state, isLoadingProducts: true, productsError: null };
     default:
       return state;
@@ -187,7 +185,6 @@ const AppContext = createContext<{
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
 
-  // Load data from storage on app start
   useEffect(() => {
     loadCart();
     loadWishlist();
@@ -197,12 +194,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     loadUser();
   }, []);
 
-  // Save cart to storage whenever it changes
   useEffect(() => {
     saveCart();
   }, [state.cart]);
 
-  // Save wishlist to storage whenever it changes
   useEffect(() => {
     saveWishlist();
   }, [state.wishlist]);
@@ -247,19 +242,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const loadUser = async () => {
     try {
-      // First try to get user from AsyncStorage (for offline access)
       const cachedUserData = await AsyncStorage.getItem('user');
       if (cachedUserData) {
         dispatch({ type: 'SET_USER', payload: JSON.parse(cachedUserData) });
       }
-
-      // Then try to get fresh user data from API if authenticated
       if (await authService.isAuthenticated()) {
         const currentUser = await authService.getCurrentUser();
         if (currentUser) {
           dispatch({ type: 'SET_USER', payload: currentUser });
         } else {
-          // Token might be expired, clear user data
           await AsyncStorage.removeItem('user');
           dispatch({ type: 'SET_USER', payload: null });
         }
@@ -277,13 +268,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const response = await productService.getProducts({ 
         sortBy: 'createdAt', 
         sortOrder: 'desc',
-        limit: 50 // Load more products initially
+        limit: 50
       });
 
       if (response.success && response.data?.products) {
         dispatch({ type: 'SET_PRODUCTS', payload: response.data.products });
       } else {
-        // Fallback to cached products if API fails
+
         const cachedProducts = await productService.getCachedProducts();
         if (cachedProducts.length > 0) {
           dispatch({ type: 'SET_PRODUCTS', payload: cachedProducts });
@@ -293,7 +284,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch (error) {
       console.error('Error loading products:', error);
       
-      // Try cached products first
+
       const cachedProducts = await productService.getCachedProducts();
       if (cachedProducts.length > 0) {
         dispatch({ type: 'SET_PRODUCTS', payload: cachedProducts });
@@ -310,7 +301,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (response.success && response.data) {
         dispatch({ type: 'SET_CATEGORIES', payload: response.data });
       } else {
-        // Fallback to default categories
         dispatch({ type: 'SET_CATEGORIES', payload: ['Smartphones', 'Laptops', 'Wearables', 'Headphones', 'Accessories'] });
       }
     } catch (error) {
@@ -325,7 +315,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (response.success && response.data) {
         dispatch({ type: 'SET_BRANDS', payload: response.data });
       } else {
-        // Fallback to default brands
         dispatch({ type: 'SET_BRANDS', payload: ['Apple', 'Samsung', 'Sony', 'ASUS', 'Fitbit'] });
       }
     } catch (error) {
@@ -349,7 +338,6 @@ export function useApp() {
   return context;
 }
 
-// Product-specific hooks for easier access
 export function useProducts() {
   const { state, dispatch } = useApp();
   
@@ -383,7 +371,6 @@ export function useProducts() {
   };
 }
 
-// Helper functions
 export const getCartTotal = (cart: CartItem[]) => {
   return cart.reduce((total, item) => total + item.price * item.quantity, 0);
 };

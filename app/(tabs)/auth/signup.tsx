@@ -42,7 +42,7 @@ export default function SignupScreen() {
 
   const updateFormData = (field: keyof SignupData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
+  
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: undefined }));
     }
@@ -104,7 +104,6 @@ export default function SignupScreen() {
       setIsLoading(false);
 
       if (response.success && response.data) {
-        // Update app context with user data
         dispatch({ type: 'SET_USER', payload: response.data.user });
         
         Alert.alert(
@@ -121,7 +120,6 @@ export default function SignupScreen() {
           ]
         );
       } else {
-        // Handle API errors
         if (response.errors && response.errors.length > 0) {
           const fieldErrors: Partial<SignupData> = {};
           response.errors.forEach(error => {

@@ -22,13 +22,11 @@ export default function RootLayout() {
   });
 
     useEffect(() => {
-    // Ignore LogBox warnings
     LogBox.ignoreLogs([
       'The action \'POP_TO_TOP\' was not handled by any navigator',
       'POP_TO_TOP'
     ]);
     
-    // Override console methods to filter out POP_TO_TOP messages
     const originalWarn = console.warn;
     const originalError = console.error;
    
@@ -47,8 +45,7 @@ export default function RootLayout() {
       }
       originalError(...args);
     };
-  
-    // Also override console.log in case it's being logged there
+    
     const originalLog = console.log;
     console.log = (...args) => {
       const message = args.join(' ').toString();

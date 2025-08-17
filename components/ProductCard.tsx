@@ -25,8 +25,6 @@ export default function ProductCard({
   const inWishlist = isInWishlist(state.wishlist, product.id);
 
   const handleCartSuccess = () => {
-    // Optionally update local state or trigger refresh
-    // The CartButton component handles the API call and user feedback
   };
 
   const handleShare = async (e?: any) => {
@@ -35,11 +33,10 @@ export default function ProductCard({
     const shareContent = {
       title: product.name,
       message: `Check out this amazing ${product.name} for $${product.price}! Available at One Tech.`,
-      url: `https://onetech.com/product/${product.id}`, // Replace with your actual domain
+      url: `https://onetech.com/product/${product.id}`,
     };
 
     if (Platform.OS === 'web') {
-      // Web sharing using Web Share API or fallback
       if (navigator.share) {
         try {
           await navigator.share({
@@ -48,15 +45,12 @@ export default function ProductCard({
             url: shareContent.url,
           });
         } catch (error) {
-          // Fallback for web
           copyToClipboard(shareContent.message + ' ' + shareContent.url);
         }
       } else {
-        // Fallback: copy to clipboard
         copyToClipboard(shareContent.message + ' ' + shareContent.url);
       }
     } else {
-      // React Native Share (would need expo-sharing for mobile)
       Alert.alert('Share', shareContent.message);
     }
   };
@@ -181,7 +175,6 @@ export default function ProductCard({
 }
 
 const styles = StyleSheet.create({
-  // Grid layout styles
   gridCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
@@ -222,7 +215,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-  // List layout styles
   listCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
@@ -261,7 +253,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
 
-  // Common styles
   brand: {
     fontSize: 12,
     fontFamily: 'Inter-Regular',
@@ -315,7 +306,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
 
-  // Floating action buttons
   floatingActions: {
     position: 'absolute',
     top: 8,
@@ -340,7 +330,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#EF4444',
   },
 
-  // Action buttons for list view
   actionButtons: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -357,9 +346,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   wishlistButton: {
-    // Additional styles for wishlist button if needed
   },
   shareButton: {
-    // Additional styles for share button if needed
   },
 });

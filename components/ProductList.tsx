@@ -51,7 +51,6 @@ export default function ProductList({
     enableCache: true,
   });
 
-  // Create a stable reference for filters to avoid unnecessary re-renders
   const memoizedFilters = useMemo(() => filters, [
     filters.search,
     filters.category,
@@ -59,10 +58,8 @@ export default function ProductList({
     filters.maxPrice,
     filters.sortBy,
     filters.sortOrder,
-    // Add other filter properties that you use
   ]);
 
-  // Update filters when props change
   useEffect(() => {
     filterProducts(memoizedFilters);
   }, [memoizedFilters, filterProducts]);

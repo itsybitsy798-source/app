@@ -1,9 +1,6 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
-import { Product } from './productService';
 import { Key } from 'react';
 
-// Use localhost for web, IP address for mobile
 const API_BASE_URL = Platform.OS === 'web' 
   ? 'http://localhost:5020/api' 
   : 'http://192.168.0.174:5020/api';
@@ -115,7 +112,6 @@ export interface CreateOrderData {
   };
   notes?: string;
   promoCode?: string;
-  // ✅ ADD THESE FIELDS
   items: Array<{
     productId: string;
     name: string;
@@ -156,7 +152,7 @@ class OrderService {
   private getHeaders(): Record<string, string> {
     return {
       'Content-Type': 'application/json',
-      'credentials': 'include', // Include session cookies
+      'credentials': 'include', 
     };
   }
 

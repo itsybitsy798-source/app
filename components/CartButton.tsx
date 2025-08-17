@@ -11,8 +11,8 @@ interface CartButtonProps {
   showQuantity?: boolean;
   onAddToCart?: () => void;
   disabled?: boolean;
-  quantity?: number; // Add this prop
-  onQuantityChange?: (quantity: number) => void; // Add this prop
+  quantity?: number; 
+  onQuantityChange?: (quantity: number) => void; 
 }
 
 export default function CartButton({
@@ -22,13 +22,13 @@ export default function CartButton({
   showQuantity = false,
   onAddToCart,
   disabled = false,
-  quantity: externalQuantity, // Use external quantity
+  quantity: externalQuantity, 
   onQuantityChange
 }: CartButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [internalQuantity, setInternalQuantity] = useState(1);
   
-  // Use external quantity if provided, otherwise use internal
+  
   const currentQuantity = externalQuantity !== undefined ? externalQuantity : internalQuantity;
 
   const handleAddToCart = async () => {
@@ -38,12 +38,11 @@ export default function CartButton({
     try {
       const response = await cartService.addToCart({
         productId: product.id,
-        quantity: currentQuantity, // Use currentQuantity instead of hardcoded values
+        quantity: currentQuantity,
       });
       
       if (response.success) {
         onAddToCart?.();
-        // Don't show alert here if onAddToCart is provided - let parent handle it
         if (!onAddToCart) {
           Alert.alert(
             'Added to Cart',
@@ -67,10 +66,8 @@ export default function CartButton({
     const validQuantity = Math.max(1, Math.min(99, newQuantity));
     
     if (onQuantityChange) {
-      // If external quantity control, notify parent
       onQuantityChange(validQuantity);
     } else {
-      // If internal quantity control, update internal state
       setInternalQuantity(validQuantity);
     }
   };

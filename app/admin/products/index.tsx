@@ -42,8 +42,6 @@ export default function AdminProductsScreen() {
     const matchesCategory = selectedCategory === 'All' || product.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
-
-  // Handle search with debouncing
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       if (searchQuery.trim()) {
@@ -56,7 +54,6 @@ export default function AdminProductsScreen() {
     return () => clearTimeout(timeoutId);
   }, [searchQuery]);
 
-  // Handle category filter
   useEffect(() => {
     filterProducts({ 
       category: selectedCategory !== 'All' ? selectedCategory : undefined,
@@ -91,14 +88,12 @@ export default function AdminProductsScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              // Delete products via API
               const deletePromises = selectedProducts.map(productId => 
                 productService.deleteProduct(productId)
               );
               
               await Promise.all(deletePromises);
-              
-              // Update local state
+
               selectedProducts.forEach(productId => {
                 dispatch({ type: 'REMOVE_PRODUCT', payload: productId });
               });
@@ -106,7 +101,6 @@ export default function AdminProductsScreen() {
               setSelectedProducts([]);
               Alert.alert('Success', 'Products deleted successfully');
               
-              // Refresh the list
               await refresh();
             } catch (error) {
               console.error('Bulk delete error:', error);

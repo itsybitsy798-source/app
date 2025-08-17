@@ -79,7 +79,6 @@ export default function AddProductScreen() {
 
     try {
       new URL(url);
-      // Check if URL contains common image indicators
       const imageIndicators = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', 'images.pexels.com', 'unsplash.com', 'imgur.com'];
       const hasImageIndicator = imageIndicators.some(indicator => 
         url.toLowerCase().indexOf(indicator) !== -1
@@ -101,7 +100,6 @@ export default function AddProductScreen() {
   const handleAddImageUrl = () => {
     if (!validateImageUrl(currentImageUrl)) return;
 
-    // Check if URL is already added
     if (formData.images.indexOf(currentImageUrl) !== -1) {
       setImageUrlError('This image URL has already been added');
       return;
@@ -126,8 +124,6 @@ export default function AddProductScreen() {
     if (!validateForm()) return;
 
     setIsLoading(true);
-
-    // Create product locally (fallback when API is not available)
     setTimeout(() => {
       const newProduct = {
         id: Date.now().toString(),

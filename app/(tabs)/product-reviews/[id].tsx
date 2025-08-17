@@ -67,10 +67,8 @@ export default function ProductReviewsScreen() {
   }, [id, state.user]);
 
   useEffect(() => {
-    // Apply filters when sortBy or filterRating changes
     const filters: any = {};
     
-    // Convert sortBy to API format
     switch (sortBy) {
       case 'newest':
         filters.sortBy = 'createdAt';
@@ -130,7 +128,6 @@ export default function ProductReviewsScreen() {
   };
 
   const filteredAndSortedReviews = useMemo(() => {
-    // Reviews are already filtered and sorted by the API
     return reviews;
   }, [reviews, sortBy, filterRating]);
 
@@ -186,8 +183,7 @@ export default function ProductReviewsScreen() {
         setReviewForm({ rating: 0, title: '', content: '', images: [] });
         setFormErrors({});
         Alert.alert('Success', 'Your review has been submitted!');
-        
-        // Refresh reviews and check eligibility
+      
         await refresh();
         await checkReviewEligibility();
       } else {
@@ -227,7 +223,6 @@ export default function ProductReviewsScreen() {
     reviewService.voteOnReview(reviewId, isHelpful)
       .then(response => {
         if (response.success) {
-          // Refresh reviews to get updated vote counts
           refresh();
         } else {
           Alert.alert('Error', response.message);

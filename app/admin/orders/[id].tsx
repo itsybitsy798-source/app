@@ -63,7 +63,7 @@ export default function OrderDetailsScreen() {
             orderService.updateOrderStatus(order!.id, newStatus)
               .then(response => {
                 if (response.success) {
-                  loadOrder(); // Refresh order data
+                  loadOrder();
                   Alert.alert('Success', `Order status updated to ${newStatus}`);
                 } else {
                   Alert.alert('Error', response.message);

@@ -10,7 +10,7 @@ import {
   RefreshControl
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native'; // Add this import
+import { useFocusEffect } from '@react-navigation/native';
 import { Minus, Plus, Trash2, ShoppingBag } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useApp } from '@/context/AppContext';
@@ -28,7 +28,6 @@ export default function CartScreen() {
   const [updatingItems, setUpdatingItems] = useState<Set<string>>(new Set());
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
 
-  // Replace useEffect with useFocusEffect
   useFocusEffect(
     useCallback(() => {
       loadCart();
@@ -38,8 +37,6 @@ export default function CartScreen() {
   const loadCart = async () => {
     try {
       setIsLoading(true);
-      
-      // Check if user is authenticated first
       const isAuth = await authService.isAuthenticated();
       setIsAuthenticated(isAuth);
       
@@ -58,7 +55,6 @@ export default function CartScreen() {
       } else {
         console.error('Cart load error:', response.message);
         if (response.message?.includes('Authentication required')) {
-          // Session expired, redirect to login
           setIsAuthenticated(false);
           Alert.alert(
             'Session Expired',
@@ -77,7 +73,6 @@ export default function CartScreen() {
     }
   };
 
-  // Rest of your component code remains the same...
   const handleRefresh = async () => {
     setIsRefreshing(true);
     await loadCart();
@@ -96,7 +91,7 @@ export default function CartScreen() {
         const response = await cartService.updateCartItem(productId, quantity);
         
         if (response.success) {
-          await loadCart(); // Refresh cart data
+          await loadCart();
         } else {
           Alert.alert('Error', response.message);
         }
@@ -127,7 +122,7 @@ export default function CartScreen() {
               const response = await cartService.removeFromCart(productId);
               
               if (response.success) {
-                await loadCart(); // Refresh cart data
+                await loadCart();
               } else {
                 Alert.alert('Error', response.message);
               }

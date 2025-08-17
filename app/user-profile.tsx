@@ -93,7 +93,6 @@ export default function UserProfileScreen() {
     try {
       const updateData: { name?: string; phone?: string } = {};
       
-      // Only include fields that have changed
       if (profile.name.trim() !== state.user?.name) {
         updateData.name = profile.name.trim();
       }
@@ -102,12 +101,10 @@ export default function UserProfileScreen() {
         updateData.phone = profile.phone.trim();
       }
 
-      // Only make API call if there are changes
       if (Object.keys(updateData).length > 0) {
         const response = await authService.updateProfile(updateData);
         
         if (response.success && response.data) {
-          // Update user in context
           dispatch({
             type: 'SET_USER',
             payload: response.data.user,

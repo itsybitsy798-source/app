@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-// Use localhost for web, IP address for mobile
+
 const API_BASE_URL = Platform.OS === 'web' 
   ? 'http://localhost:5020/api' 
   : 'http://192.168.0.174:5020/api';
@@ -46,7 +46,7 @@ class AuthService {
   private getHeaders() {
     return {
       'Content-Type': 'application/json',
-      'credentials': 'include', // Include session cookies
+      'credentials': 'include',
     };
   }
 
@@ -103,7 +103,6 @@ class AuthService {
 
   async logout(): Promise<void> {
     try {
-      // Call logout endpoint to destroy session
       await fetch(`${API_BASE_URL}/auth/logout`, {
         method: 'POST',
         headers: this.getHeaders(),
@@ -128,7 +127,6 @@ class AuthService {
 
   async isAuthenticated(): Promise<boolean> {
     try {
-      // Check with server if session is still valid
       const response = await fetch(`${API_BASE_URL}/auth/me`, {
         method: 'GET',
         headers: this.getHeaders(),

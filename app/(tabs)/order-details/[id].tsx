@@ -82,7 +82,6 @@ export default function OrderDetailsScreen() {
 
   const handleCopyTracking = () => {
     if (order?.tracking?.trackingNumber) {
-      // In a real app, this would copy to clipboard
       Alert.alert('Copied', 'Tracking number copied to clipboard');
     }
   };
@@ -91,14 +90,13 @@ export default function OrderDetailsScreen() {
     if (!order) return;
 
     order.items.forEach(item => {
-      // Add each item to cart
       const product = {
         id: item.productId,
         name: item.name,
         price: item.price,
         image: item.image || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400',
         brand: 'Unknown',
-        category: 'Electronics', // Mock category
+        category: 'Electronics',
         description: `${item.brand} ${item.name}`,
         rating: 4.5,
         reviews: 100,
@@ -124,7 +122,6 @@ export default function OrderDetailsScreen() {
     );
   };
 
-  // Show loading state
   if (isLoading) {
     return (
       <SafeAreaView style={styles.container}>
@@ -138,7 +135,6 @@ export default function OrderDetailsScreen() {
     );
   }
 
-  // Show error state
   if (error || !order) {
     return (
       <SafeAreaView style={styles.container}>

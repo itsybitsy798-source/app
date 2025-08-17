@@ -80,13 +80,11 @@ export default function AddProductScreen() {
 
     try {
       new URL(url);
-      // Check if URL ends with common image extensions
       const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp'];
       const hasImageExtension = imageExtensions.some(ext => 
         url.toLowerCase().indexOf(ext) !== -1
       );
       
-      // Also allow URLs that don't have extensions but are from common image hosting services
       const imageHosts = ['images.pexels.com', 'unsplash.com', 'imgur.com', 'cloudinary.com', 'amazonaws.com'];
       const isFromImageHost = imageHosts.some(host => url.indexOf(host) !== -1);
 
@@ -106,7 +104,6 @@ export default function AddProductScreen() {
   const handleAddImageUrl = () => {
     if (!validateImageUrl(currentImageUrl)) return;
 
-    // Check if URL is already added
     if (formData.images.indexOf(currentImageUrl) !== -1) {
       setImageUrlError('This image URL has already been added');
       return;
@@ -149,7 +146,6 @@ export default function AddProductScreen() {
       const response = await productService.createProduct(productData);
       
       if (response.success) {
-        // Add product to local state
         const newProduct = {
           id: response.data?.product?.id || Date.now().toString(),
           name: formData.name,
@@ -179,7 +175,6 @@ export default function AddProductScreen() {
           ]
         );
       } else {
-        // Handle API errors
         if (response.errors && response.errors.length > 0) {
           const fieldErrors: Partial<ProductForm> = {};
           response.errors.forEach(error => {

@@ -11,30 +11,29 @@ import {
   Platform
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, CreditCard, MapPin, User } from 'lucide-react-native';
+import { CreditCard, MapPin, User } from 'lucide-react-native';
 import { router } from 'expo-router';
 import { useApp, getCartTotal } from '@/context/AppContext';
 import Header from '@/components/Header';
 import Button from '@/components/Button';
 import LoadingSpinner from '@/components/LoadingSpinner';
 import { addressService, Address } from '@/services/addressesService';
-import { orderService, CreateOrderData } from '@/services/orderService';
+import { orderService } from '@/services/orderService';
 import { cartService } from '@/services/cartService';
 
 interface FormData {
-  // Personal Info
   firstName: string;
   lastName: string;
   email: string;
   phone: string;
   
-  // Shipping Address
+
   address: string;
   city: string;
   state: string;
   zipCode: string;
   
-  // Payment Info
+
   cardNumber: string;
   expiryDate: string;
   cvv: string;
@@ -92,8 +91,7 @@ export default function CheckoutScreen() {
     try {
       setIsValidatingCart(true);
       setCartValidationError(null);
-      
-      // Get fresh cart data from server
+   
       const response = await cartService.getCart();
       
       if (!response.success) {
@@ -108,7 +106,6 @@ export default function CheckoutScreen() {
         return;
       }
       
-      // Check if all items are still available
       const unavailableItems = cartItems.filter(item => !item.product?.inStock);
       if (unavailableItems.length > 0) {
         setCartValidationError(`Some items in your cart are no longer available: ${unavailableItems.map(item => item.product?.name).join(', ')}`);
@@ -130,11 +127,9 @@ export default function CheckoutScreen() {
       
       if (response.success && response.data?.addresses) {
         setAddresses(response.data.addresses);
-        // Auto-select default address
         const defaultAddress = response.data.addresses.find(addr => addr.isDefault);
         if (defaultAddress) {
           setSelectedAddressId(defaultAddress.id);
-          // Pre-fill form with default address
           setFormData(prev => ({
             ...prev,
             address: defaultAddress.address,
@@ -165,7 +160,6 @@ export default function CheckoutScreen() {
 
   const updateFormData = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    // Clear error when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: undefined }));
     }
@@ -175,7 +169,7 @@ export default function CheckoutScreen() {
     const newErrors: Partial<FormData> = {};
 
     switch (step) {
-      case 0: // Personal Info
+      case 0:
         if (!formData.firstName.trim()) newErrors.firstName = 'First name is required';
         if (!formData.lastName.trim()) newErrors.lastName = 'Last name is required';
         if (!formData.email.trim()) newErrors.email = 'Email is required';
@@ -183,28 +177,26 @@ export default function CheckoutScreen() {
         if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
         break;
 
-      case 1: // Shipping
+      case 1:
         if (!formData.address.trim()) newErrors.address = 'Address is required';
         if (!formData.city.trim()) newErrors.city = 'City is required';
         if (!formData.state.trim()) newErrors.state = 'State is required';
         if (!formData.zipCode.trim()) newErrors.zipCode = 'ZIP code is required';
         break;
 
-      case 2: // Payment
+      case 2: 
         if (!formData.cardNumber.trim()) newErrors.cardNumber = 'Card number is required';
         else if (formData.cardNumber.replace(/\s/g, '').length < 16) newErrors.cardNumber = 'Invalid card number';
         if (!formData.expiryDate.trim()) newErrors.expiryDate = 'Expiry date is required';
         else {
-          // Validate MM/YY format
           const match = formData.expiryDate.match(/^(\d{2})\/(\d{2})$/);
           if (!match) {
             newErrors.expiryDate = 'Invalid format (MM/YY)';
           } else {
             const month = parseInt(match[1], 10);
-            const year = parseInt(match[2], 10) + 2000; // assumes 20YY
+            const year = parseInt(match[2], 10) + 2000;
             const now = new Date();
             const expiry = new Date(year, month - 1, 1);
-            // Check month range
             if (month < 1 || month > 12) {
               newErrors.expiryDate = 'Invalid month';
             } else if (
@@ -261,7 +253,6 @@ const handlePlaceOrder = async () => {
   setIsProcessing(true);
   
   try {
-    // Validate cart one more time before placing order
     const cartResponse = await cartService.getCart();
     
     if (!cartResponse.success || !cartResponse.data?.cart || cartResponse.data.cart.length === 0) {
@@ -272,8 +263,7 @@ const handlePlaceOrder = async () => {
       );
       return;
     }
-    
-    // Include cart items in the order data
+
     const orderData = {
       shippingAddress: {
         name: `${formData.firstName} ${formData.lastName}`,
@@ -313,7 +303,6 @@ const handlePlaceOrder = async () => {
     const response = await orderService.createOrder(orderData);
     
     if (response.success && response.data?.order) {
-      // Clear cart and add order to local state
       dispatch({ type: 'ADD_ORDER', payload: {
         id: response.data.order.id,
         date: response.data.order.createdAt,
