@@ -111,146 +111,128 @@ export default function OrdersScreen() {
     }
   };
 
-  const handleReorder = (order: Order) => {
-    order.items.forEach(item => {
-      const product = state.products.find(p => p.id === item.productId);
-      if (product) {
-        for (let i = 0; i < item.quantity; i++) {
-          console.log('Reorder functionality needs cart service integration');
-        }
+const handleReorder = (order: Order) => {
+  order.items.forEach(item => {
+    let actualProductId;
+    
+    if (typeof item.productId === 'object' && item.productId !== null) {
+      const productInfo = item.productId as any;
+      actualProductId = productInfo.id || productInfo._id;
+    } else {
+      actualProductId = item.productId;
+    }
+    
+    const product = state.products.find(p => 
+      String(p.id) === String(actualProductId)
+    );
+    
+    if (product) {
+      for (let i = 0; i < item.quantity; i++) {
       }
-    });
-    router.push('/(tabs)/cart');
-  };
+    }
+  });
+  
+  router.push('/(tabs)/cart');
+};
 
-  if (!state.user) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Header
-          title="My Orders"
-          showBackButton
-          onBackPress={() => router.back()}
-        />
-        <View style={styles.loginPromptContainer}>
-          <Package size={64} color="#CBD5E1" />
-          <Text style={styles.loginPromptTitle}>Login Required</Text>
-          <Text style={styles.loginPromptSubtitle}>
-            Please login to view your order history
-          </Text>
-          <Button
-            title="Login"
-            onPress={() => router.push('/auth/login')}
-            size="large"
-          />
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Header
-          title="My Orders"
-          showBackButton
-          onBackPress={() => router.back()}
-        />
-        <LoadingSpinner />
-      </SafeAreaView>
-    );
-  }
-
-  if (error && orders.length === 0) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <Header
-          title="My Orders"
-          showBackButton
-          onBackPress={() => router.back()}
-        />
-        <View style={styles.errorContainer}>
-          <Package size={64} color="#EF4444" />
-          <Text style={styles.errorTitle}>Unable to Load Orders</Text>
-          <Text style={styles.errorSubtitle}>{error}</Text>
-          <Button
-            title="Try Again"
-            onPress={loadUserOrders}
-            size="large"
-          />
-        </View>
-      </SafeAreaView>
-    );
-  }
-  const renderOrderItem = ({ item }: { item: Order }) => (
-    <TouchableOpacity 
-      style={styles.orderCard}
-      onPress={() => router.push(`/order-details/${item.id}`)}
-    >
-      <View style={styles.orderHeader}>
-        <View style={styles.orderInfo}>
-          <Text style={styles.orderId}>{item.orderNumber}</Text>
-          <Text style={styles.orderDate}>
-            {new Date(item.createdAt).toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-            })}
-          </Text>
-        </View>
-        <View style={[styles.statusBadge, { backgroundColor: `${getStatusColor(item.status)}20` }]}>
-          {getStatusIcon(item.status)}
-          <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
-            {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
-          </Text>
-        </View>
+const renderOrderItem = ({ item }: { item: Order }) => (
+  <TouchableOpacity 
+    style={styles.orderCard}
+    onPress={() => router.push(`/order-details/${item.id}`)}
+  >
+    <View style={styles.orderHeader}>
+      <View style={styles.orderInfo}>
+        <Text style={styles.orderId}>{item.orderNumber}</Text>
+        <Text style={styles.orderDate}>
+          {new Date(item.createdAt).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          })}
+        </Text>
       </View>
+      <View style={[styles.statusBadge, { backgroundColor: `${getStatusColor(item.status)}20` }]}>
+        {getStatusIcon(item.status)}
+        <Text style={[styles.statusText, { color: getStatusColor(item.status) }]}>
+          {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+        </Text>
+      </View>
+    </View>
 
-      <View style={styles.orderItems}>
-        {item.items.slice(0, 2).map((orderItem, index) => (
-          <View key={`${item.id}-${orderItem.productId}-${index}`} style={styles.orderItemRow}>
-            <Image source={{ uri: orderItem.image || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400' }} style={styles.itemImage} />
+    <View style={styles.orderItems}>
+      {item.items.slice(0, 2).map((orderItem, index) => {
+        let productInfo;
+        let actualProductId;
+        let imageUrl;
+        let productName;
+
+        if (typeof orderItem.productId === 'object' && orderItem.productId !== null) {
+          productInfo = orderItem.productId as any;
+          actualProductId = productInfo.id || productInfo._id;
+          imageUrl = productInfo.image;
+          productName = productInfo.name;
+        } else {
+          actualProductId = orderItem.productId;
+          const currentProduct = state.products.find(p => 
+            String(p.id) === String(actualProductId)
+          );
+          imageUrl = currentProduct?.image || orderItem.image;
+          productName = currentProduct?.name || orderItem.name;
+        }
+
+        const finalImageUrl = imageUrl || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400';
+        
+        return (
+          <View key={`${item.id}-${actualProductId}-${index}`} style={styles.orderItemRow}>
+            <Image 
+              source={{ uri: finalImageUrl }} 
+              style={styles.itemImage}
+            />
             <View style={styles.itemDetails}>
-              <Text style={styles.itemName} numberOfLines={1}>{orderItem.name}</Text>
+              <Text style={styles.itemName} numberOfLines={1}>
+                {productName}
+              </Text>
               <Text style={styles.itemPrice}>
                 ${orderItem.price} × {orderItem.quantity}
               </Text>
             </View>
           </View>
-        ))}
-        {item.items.length > 2 && (
-          <Text style={styles.moreItems}>
-            +{item.items.length - 2} more item{item.items.length - 2 > 1 ? 's' : ''}
-          </Text>
+        );
+      })}
+      {item.items.length > 2 && (
+        <Text style={styles.moreItems}>
+          +{item.items.length - 2} more item{item.items.length - 2 > 1 ? 's' : ''}
+        </Text>
+      )}
+    </View>
+
+    <View style={styles.orderFooter}>
+      <View style={styles.totalContainer}>
+        <Text style={styles.totalLabel}>Total: </Text>
+        <Text style={styles.totalAmount}>${item.pricing.total.toFixed(2)}</Text>
+      </View>
+      
+      <View style={styles.orderActions}>
+        {item.status === 'delivered' && (
+          <Button
+            title="Reorder"
+            onPress={() => handleReorder(item)}
+            variant="outline"
+            size="small"
+          />
+        )}
+        {(item.status === 'shipped' || item.status === 'processing') && item.tracking?.trackingNumber && (
+          <Button
+            title="Track"
+            onPress={() => console.log('Track order')}
+            variant="outline"
+            size="small"
+          />
         )}
       </View>
-
-      <View style={styles.orderFooter}>
-        <View style={styles.totalContainer}>
-          <Text style={styles.totalLabel}>Total: </Text>
-          <Text style={styles.totalAmount}>${item.pricing.total.toFixed(2)}</Text>
-        </View>
-        
-        <View style={styles.orderActions}>
-          {item.status === 'delivered' && (
-            <Button
-              title="Reorder"
-              onPress={() => handleReorder(item)}
-              variant="outline"
-              size="small"
-            />
-          )}
-          {(item.status === 'shipped' || item.status === 'processing') && item.tracking?.trackingNumber && (
-            <Button
-              title="Track"
-              onPress={() => console.log('Track order')}
-              variant="outline"
-              size="small"
-            />
-          )}
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
+    </View>
+  </TouchableOpacity>
+);
 
   return (
     <SafeAreaView style={styles.container}>

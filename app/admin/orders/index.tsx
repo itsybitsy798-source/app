@@ -210,7 +210,9 @@ export default function AdminOrdersScreen() {
         <View style={styles.orderInfo}>
           <Text style={styles.orderId}>{item.orderNumber}</Text>
           <Text style={styles.orderDate}>
-            {new Date(item.date).toLocaleDateString()}
+            {item.date && !isNaN(new Date(item.date).getTime()) 
+              ? new Date(item.date).toLocaleDateString() 
+              : 'No date'}
           </Text>
         </View>
 

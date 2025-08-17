@@ -90,21 +90,40 @@ export default function OrderDetailsScreen() {
     if (!order) return;
 
     order.items.forEach(item => {
+      let actualProductId;
+      let imageUrl;
+      let productName;
+      let brandName;
+
+      if (typeof item.productId === 'object' && item.productId !== null) {
+        const productInfo = item.productId as any;
+        actualProductId = productInfo.id || productInfo._id;
+        imageUrl = productInfo.image;
+        productName = productInfo.name;
+        brandName = productInfo.brand;
+      } else {
+        actualProductId = item.productId;
+        imageUrl = item.image;
+        productName = item.name;
+        brandName = item.brand;
+      }
+
       const product = {
-        id: item.productId,
-        name: item.name,
-        price: item.price,
-        image: item.image || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400',
-        brand: 'Unknown',
+        _id: actualProductId || '',
+        id: actualProductId || '',
+        name: productName || 'Unknown Product',
+        price: item.price || 0,
+        image: imageUrl || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400',
+        brand: brandName || 'Unknown',
         category: 'Electronics',
-        description: `${item.brand} ${item.name}`,
+        description: `${brandName || 'Unknown'} ${productName || 'Product'}`,
         rating: 4.5,
         reviews: 100,
         inStock: true,
-        images: [item.image || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400'],
+        images: [imageUrl || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400'],
       };
 
-      for (let i = 0; i < item.quantity; i++) {
+      for (let i = 0; i < (item.quantity || 1); i++) {
         dispatch({ type: 'ADD_TO_CART', payload: product });
       }
     });
@@ -159,7 +178,7 @@ export default function OrderDetailsScreen() {
       <Header
         title="Order Details"
         showBackButton
-        onBackPress={() => router.back()}
+        onBackPress={() => router.push('/orders')}
       />
 
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -222,7 +241,7 @@ export default function OrderDetailsScreen() {
             <CreditCard size={20} color="#64748B" />
             <Text style={styles.paymentText}>
               {order.paymentInfo.method.replace('_', ' ').toUpperCase()}
-              {order.paymentInfo.lastFour && ` ending in ${order.paymentInfo.lastFour}`}
+              {order.paymentInfo.lastFour ? ` ending in ${order.paymentInfo.lastFour}` : ''}
             </Text>
           </View>
         </View>
@@ -230,22 +249,56 @@ export default function OrderDetailsScreen() {
         {/* Order Items */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Items Ordered ({order.items.length})</Text>
-          {order.items.map((item) => (
-            <View key={item.productId} style={styles.orderItem}>
-              <Image source={{ uri: item.image || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400' }} style={styles.itemImage} />
-              <View style={styles.itemDetails}>
-                <Text style={styles.itemName} numberOfLines={2}>{item.name}</Text>
-                <Text style={styles.itemBrand}>{'Unknown'}</Text>
-                <View style={styles.itemPricing}>
-                  <Text style={styles.itemQuantity}>Qty: {item.quantity}</Text>
-                  <Text style={styles.itemPrice}>${item.price.toFixed(2)} each</Text>
+          {order.items.map((item, index) => {
+            let imageUrl;
+            let productName;
+            let brandName;
+            let actualProductId;
+
+            if (typeof item.productId === 'object' && item.productId !== null) {
+              const productInfo = item.productId as any;
+              actualProductId = productInfo.id || productInfo._id;
+              imageUrl = productInfo.image;
+              productName = productInfo.name;
+              brandName = productInfo.brand;
+            } else {
+              actualProductId = item.productId;
+              imageUrl = item.image;
+              productName = item.name;
+              brandName = item.brand;
+            }
+
+            const safeImageUrl = imageUrl || 'https://images.pexels.com/photos/404280/pexels-photo-404280.jpeg?auto=compress&cs=tinysrgb&w=400';
+            const safeProductName = productName || 'Unknown Product';
+            const safeBrandName = brandName || 'Unknown';
+            const safePrice = item.price || 0;
+            const safeQuantity = item.quantity || 1;
+            const safeTotalPrice = item.totalPrice || (safePrice * safeQuantity);
+
+            return (
+              <View key={`${actualProductId}-${index}`} style={styles.orderItem}>
+                <Image 
+                  source={{ uri: safeImageUrl }} 
+                  style={styles.itemImage}
+                />
+                <View style={styles.itemDetails}>
+                  <Text style={styles.itemName} numberOfLines={2}>
+                    {safeProductName}
+                  </Text>
+                  <Text style={styles.itemBrand}>
+                    {safeBrandName}
+                  </Text>
+                  <View style={styles.itemPricing}>
+                    <Text style={styles.itemQuantity}>Qty: {safeQuantity}</Text>
+                    <Text style={styles.itemPrice}>${safePrice.toFixed(2)} each</Text>
+                  </View>
+                  <Text style={styles.itemTotal}>
+                    Total: ${safeTotalPrice.toFixed(2)}
+                  </Text>
                 </View>
-                <Text style={styles.itemTotal}>
-                  Total: ${item.totalPrice.toFixed(2)}
-                </Text>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
 
         {/* Order Summary */}
@@ -254,35 +307,35 @@ export default function OrderDetailsScreen() {
           <View style={styles.summaryCard}>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Subtotal</Text>
-              <Text style={styles.summaryValue}>${order.pricing.subtotal.toFixed(2)}</Text>
+              <Text style={styles.summaryValue}>${(order.pricing.subtotal || 0).toFixed(2)}</Text>
             </View>
             
-            {order.pricing.discount > 0 && (
+            {(order.pricing.discount || 0) > 0 && (
               <View style={styles.summaryRow}>
                 <Text style={[styles.summaryLabel, styles.discountLabel]}>
-                  Discount {order.promoCode && `(${order.promoCode})`}
+                  Discount {order.promoCode ? `(${order.promoCode})` : ''}
                 </Text>
                 <Text style={[styles.summaryValue, styles.discountValue]}>
-                  -${order.pricing.discount.toFixed(2)}
+                  -${(order.pricing.discount || 0).toFixed(2)}
                 </Text>
               </View>
             )}
             
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Tax</Text>
-              <Text style={styles.summaryValue}>${order.pricing.tax.toFixed(2)}</Text>
+              <Text style={styles.summaryValue}>${(order.pricing.tax || 0).toFixed(2)}</Text>
             </View>
             
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Shipping</Text>
               <Text style={styles.summaryValue}>
-                {order.pricing.shipping === 0 ? 'Free' : `$${order.pricing.shipping.toFixed(2)}`}
+                {(order.pricing.shipping || 0) === 0 ? 'Free' : `$${(order.pricing.shipping || 0).toFixed(2)}`}
               </Text>
             </View>
             
             <View style={[styles.summaryRow, styles.totalRow]}>
               <Text style={styles.totalLabel}>Total</Text>
-              <Text style={styles.totalValue}>${order.pricing.total.toFixed(2)}</Text>
+              <Text style={styles.totalValue}>${(order.pricing.total || 0).toFixed(2)}</Text>
             </View>
           </View>
         </View>
@@ -310,33 +363,46 @@ export default function OrderDetailsScreen() {
     </SafeAreaView>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  errorText: {
+    fontSize: 16,
+    color: '#64748B',
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+  errorActions: {
+    flexDirection: 'row',
+    gap: 12,
   },
   orderHeader: {
-    backgroundColor: '#FFFFFF',
-    padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
   },
   orderInfo: {
     flex: 1,
   },
   orderId: {
-    fontSize: 20,
-    fontFamily: 'Inter-Bold',
+    fontSize: 18,
+    fontWeight: '600',
     color: '#1E293B',
     marginBottom: 4,
   },
   orderDate: {
     fontSize: 14,
-    fontFamily: 'Inter-Regular',
     color: '#64748B',
   },
   statusBadge: {
@@ -344,47 +410,43 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: 12,
+    gap: 6,
   },
   statusText: {
     fontSize: 12,
-    fontFamily: 'Inter-SemiBold',
-    marginLeft: 4,
+    fontWeight: '500',
   },
   section: {
-    backgroundColor: '#FFFFFF',
-    marginTop: 8,
-    padding: 20,
+    padding: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F1F5F9',
   },
   sectionTitle: {
     fontSize: 16,
-    fontFamily: 'Inter-SemiBold',
+    fontWeight: '600',
     color: '#1E293B',
-    marginBottom: 16,
+    marginBottom: 12,
   },
   trackingCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#F8FAFC',
     padding: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderRadius: 12,
   },
   trackingInfo: {
     flex: 1,
   },
   trackingLabel: {
     fontSize: 12,
-    fontFamily: 'Inter-Medium',
-    color: '#1E40AF',
+    color: '#64748B',
     marginBottom: 4,
   },
   trackingNumber: {
     fontSize: 16,
-    fontFamily: 'Inter-Bold',
-    color: '#1E40AF',
+    fontWeight: '500',
+    color: '#1E293B',
   },
   copyButton: {
     padding: 8,
@@ -392,61 +454,64 @@ const styles = StyleSheet.create({
   addressCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    backgroundColor: '#F8FAFC',
+    padding: 16,
+    borderRadius: 12,
+    gap: 12,
   },
   addressInfo: {
-    marginLeft: 12,
     flex: 1,
   },
   addressName: {
     fontSize: 16,
-    fontFamily: 'Inter-SemiBold',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 4,
   },
   addressText: {
     fontSize: 14,
-    fontFamily: 'Inter-Regular',
     color: '#64748B',
-    marginBottom: 2,
+    lineHeight: 20,
   },
   paymentCard: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    padding: 16,
+    borderRadius: 12,
+    gap: 12,
   },
   paymentText: {
-    fontSize: 16,
-    fontFamily: 'Inter-Regular',
+    fontSize: 14,
     color: '#1E293B',
-    marginLeft: 12,
   },
   orderItem: {
     flexDirection: 'row',
-    marginBottom: 16,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F5F9',
+    padding: 12,
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    marginBottom: 8,
+    gap: 12,
   },
   itemImage: {
-    width: 80,
-    height: 80,
+    width: 60,
+    height: 60,
     borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#E2E8F0',
   },
   itemDetails: {
     flex: 1,
-    marginLeft: 16,
   },
   itemName: {
-    fontSize: 16,
-    fontFamily: 'Inter-SemiBold',
+    fontSize: 14,
+    fontWeight: '500',
     color: '#1E293B',
-    marginBottom: 4,
+    marginBottom: 2,
   },
   itemBrand: {
-    fontSize: 14,
-    fontFamily: 'Inter-Regular',
+    fontSize: 12,
     color: '#64748B',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   itemPricing: {
     flexDirection: 'row',
@@ -454,39 +519,34 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   itemQuantity: {
-    fontSize: 14,
-    fontFamily: 'Inter-Regular',
+    fontSize: 12,
     color: '#64748B',
   },
   itemPrice: {
-    fontSize: 14,
-    fontFamily: 'Inter-Regular',
+    fontSize: 12,
     color: '#64748B',
   },
   itemTotal: {
-    fontSize: 16,
-    fontFamily: 'Inter-Bold',
-    color: '#2563EB',
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#1E293B',
   },
   summaryCard: {
     backgroundColor: '#F8FAFC',
-    borderRadius: 8,
     padding: 16,
+    borderRadius: 12,
   },
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
     marginBottom: 8,
   },
   summaryLabel: {
     fontSize: 14,
-    fontFamily: 'Inter-Regular',
     color: '#64748B',
   },
   summaryValue: {
     fontSize: 14,
-    fontFamily: 'Inter-SemiBold',
     color: '#1E293B',
   },
   discountLabel: {
@@ -498,39 +558,22 @@ const styles = StyleSheet.create({
   totalRow: {
     borderTopWidth: 1,
     borderTopColor: '#E2E8F0',
-    paddingTop: 12,
+    paddingTop: 8,
     marginTop: 8,
+    marginBottom: 0,
   },
   totalLabel: {
     fontSize: 16,
-    fontFamily: 'Inter-Bold',
+    fontWeight: '600',
     color: '#1E293B',
   },
   totalValue: {
     fontSize: 16,
-    fontFamily: 'Inter-Bold',
-    color: '#2563EB',
+    fontWeight: '600',
+    color: '#1E293B',
   },
   actionsSection: {
-    padding: 20,
+    padding: 16,
     gap: 12,
-  },
-  errorContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 40,
-  },
-  errorText: {
-    fontSize: 18,
-    fontFamily: 'Inter-SemiBold',
-    color: '#1E293B',
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  errorActions: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 20,
   },
 });
