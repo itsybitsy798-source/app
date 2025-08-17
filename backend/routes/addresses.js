@@ -9,7 +9,7 @@ const {
   deleteAddress,
   getDefaultAddress
 } = require('../controllers/addressController');
-const { authenticateToken } = require('../middleware/auth');
+const { requireAuth } = require('../middleware/session');
 
 const router = express.Router();
 
@@ -137,7 +137,7 @@ const addressUpdateValidation = [
 ];
 
 
-router.use(authenticateToken);
+router.use(requireAuth);
 
 router.get('/', getAddresses);
 router.get('/default', getDefaultAddress);

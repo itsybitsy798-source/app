@@ -50,34 +50,19 @@ export interface CreateAddressData {
 }
 
 class AddressService {
-  private async getAuthToken(): Promise<string | null> {
-    try {
-      return await AsyncStorage.getItem('authToken');
-    } catch (error) {
-      console.error('Error getting auth token:', error);
-      return null;
-    }
-  }
-
-  private async getHeaders(): Promise<Record<string, string>> {
-    const token = await this.getAuthToken();
-    const headers: Record<string, string> = {
+  private getHeaders(): Record<string, string> {
+    return {
       'Content-Type': 'application/json',
+      'credentials': 'include',
     };
-
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    return headers;
   }
 
   async getAddresses(): Promise<AddressResponse> {
     try {
-      const headers = await this.getHeaders();
       const response = await fetch(`${API_BASE_URL}/addresses`, {
         method: 'GET',
-        headers,
+        headers: this.getHeaders(),
+        credentials: 'include',
       });
 
       const data: AddressResponse = await response.json();
@@ -93,10 +78,10 @@ class AddressService {
 
   async getAddress(id: string): Promise<AddressResponse> {
     try {
-      const headers = await this.getHeaders();
       const response = await fetch(`${API_BASE_URL}/addresses/${id}`, {
         method: 'GET',
-        headers,
+        headers: this.getHeaders(),
+        credentials: 'include',
       });
 
       const data: AddressResponse = await response.json();
@@ -112,10 +97,10 @@ class AddressService {
 
   async createAddress(addressData: CreateAddressData): Promise<AddressResponse> {
     try {
-      const headers = await this.getHeaders();
       const response = await fetch(`${API_BASE_URL}/addresses`, {
         method: 'POST',
-        headers,
+        headers: this.getHeaders(),
+        credentials: 'include',
         body: JSON.stringify(addressData),
       });
 
@@ -132,10 +117,10 @@ class AddressService {
 
   async updateAddress(id: string, addressData: Partial<CreateAddressData>): Promise<AddressResponse> {
     try {
-      const headers = await this.getHeaders();
       const response = await fetch(`${API_BASE_URL}/addresses/${id}`, {
         method: 'PUT',
-        headers,
+        headers: this.getHeaders(),
+        credentials: 'include',
         body: JSON.stringify(addressData),
       });
 
@@ -152,10 +137,10 @@ class AddressService {
 
   async setDefaultAddress(id: string): Promise<AddressResponse> {
     try {
-      const headers = await this.getHeaders();
       const response = await fetch(`${API_BASE_URL}/addresses/${id}/default`, {
         method: 'PUT',
-        headers,
+        headers: this.getHeaders(),
+        credentials: 'include',
       });
 
       const data: AddressResponse = await response.json();
@@ -171,10 +156,10 @@ class AddressService {
 
   async deleteAddress(id: string): Promise<AddressResponse> {
     try {
-      const headers = await this.getHeaders();
       const response = await fetch(`${API_BASE_URL}/addresses/${id}`, {
         method: 'DELETE',
-        headers,
+        headers: this.getHeaders(),
+        credentials: 'include',
       });
 
       const data: AddressResponse = await response.json();
@@ -190,10 +175,10 @@ class AddressService {
 
   async getDefaultAddress(): Promise<AddressResponse> {
     try {
-      const headers = await this.getHeaders();
       const response = await fetch(`${API_BASE_URL}/addresses/default`, {
         method: 'GET',
-        headers,
+        headers: this.getHeaders(),
+        credentials: 'include',
       });
 
       const data: AddressResponse = await response.json();

@@ -8,7 +8,7 @@ const { validationResult } = require('express-validator');
  */
 const getAddresses = async (req, res) => {
   try {
-    const addresses = await Address.getUserAddresses(req.user.id);
+    const addresses = await Address.getUserAddresses(req.userId);
     
     res.status(200).json({
       success: true,
@@ -33,7 +33,7 @@ const getAddress = async (req, res) => {
   try {
     const address = await Address.findOne({
       _id: req.params.id,
-      userId: req.user.id,
+      userId: req.userId,
       isActive: true
     });
 
@@ -80,11 +80,11 @@ const createAddress = async (req, res) => {
 
     const { label, type, name, phone, address, city, state, zipCode, country, isDefault } = req.body;
 
-    const existingAddresses = await Address.find({ userId: req.user.id, isActive: true });
+    const existingAddresses = await Address.find({ userId: req.userId, isActive: true });
     const shouldBeDefault = isDefault || existingAddresses.length === 0;
 
     const newAddress = await Address.create({
-      userId: req.user.id,
+      userId: req.userId,
       label,
       type,
       name,
@@ -143,7 +143,7 @@ const updateAddress = async (req, res) => {
 
     const address = await Address.findOne({
       _id: req.params.id,
-      userId: req.user.id,
+      userId: req.userId,
       isActive: true
     });
 
@@ -205,7 +205,7 @@ const setDefaultAddress = async (req, res) => {
   try {
     const address = await Address.findOne({
       _id: req.params.id,
-      userId: req.user.id,
+      userId: req.userId,
       isActive: true
     });
 
@@ -241,7 +241,7 @@ const deleteAddress = async (req, res) => {
   try {
     const address = await Address.findOne({
       _id: req.params.id,
-      userId: req.user.id,
+      userId: req.userId,
       isActive: true
     });
 
@@ -254,7 +254,7 @@ const deleteAddress = async (req, res) => {
 
     if (address.isDefault) {
       const otherAddresses = await Address.find({
-        userId: req.user.id,
+        userId: req.userId,
         _id: { $ne: address._id },
         isActive: true
       });
@@ -289,7 +289,7 @@ const deleteAddress = async (req, res) => {
  */
 const getDefaultAddress = async (req, res) => {
   try {
-    const address = await Address.getDefaultAddress(req.user.id);
+    const address = await Address.getDefaultAddress(req.userId);
 
     if (!address) {
       return res.status(404).json({
